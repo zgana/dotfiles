@@ -49,23 +49,21 @@ end
 
 install_missing_parsers()
 
-require('nvim-treesitter.config').setup {
-  -- Autoinstall languages that are not installed. Defaults to false (but you can change for yourself!)
-  ensure_installed = ensure_installed,
+local use_default_indent = { python = true, rust = true, markdown = true }
 
-  -- fold = {
-  --   enable = true,
-  --   disable = { "python" },
-  -- },
+vim.api.nvim_create_autocmd('FileType', {
+  group = vim.api.nvim_create_augroup('TreesitterSetup', { clear = true }),
+  callback = function(event)
+    local lang = vim.treesitter.language.get_lang(event.match)
+    if not lang or not vim.treesitter.language.add(lang) then
+      return
+    end
 
-  highlight = {
-    enable = true
-  },
-
-  indent = {
-    enable = true,
-    disable = { "python", "rust", "markdown" }
-  },
-}
+    vim.treesitter.start(event.buf, lang)
+    if not use_default_indent[lang] and vim.treesitter.query.get(lang, 'indents') then
+      vim.bo[event.buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+    end
+  end,
+})
 
 -- vim: ts=2 sts=2 sw=2 et
