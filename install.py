@@ -64,6 +64,7 @@ def create_link(in_path: Path, real_path: Path, dry: bool = False) -> None:
         real_path.symlink_to(in_path)
     print()
 
+
 def ensure_dir(dirname: Path) -> None:
     """
     Create dirname and parents if they don't already exist.
