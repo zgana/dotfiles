@@ -13,6 +13,8 @@ vim.filetype.add({
     -- e.g. cloudformation
     [".*/*%.template"] = "yaml",
 
+    -- requirements
+    ["constraints.*%.txt"] = "requirements",
   },
 })
 
