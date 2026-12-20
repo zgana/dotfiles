@@ -171,6 +171,48 @@ function tm() {
 }
 
 # ghostty
+function sc() {
+  if [[ "$OSTYPE" != darwin* ]]; then
+    print -u2 'sc requires Ghostty on macOS.'
+    return 1
+  fi
+
+  /usr/bin/osascript -l JavaScript - "$PWD" <<'JXA'
+ObjC.import('AppKit');
+ObjC.import('CoreGraphics');
+
+function run([directory]) {
+  const ghosttyID = 'com.mitchellh.ghostty';
+  const frontApp = $.NSWorkspace.sharedWorkspace.frontmostApplication;
+  if (ObjC.unwrap(frontApp.bundleIdentifier) !== ghosttyID) {
+    throw new Error('Run sc from the active Ghostty window.');
+  }
+
+  const ghostty = Application(ghosttyID);
+  const tab = ghostty.frontWindow().selectedTab();
+  if (tab.terminals().length !== 1) {
+    throw new Error('sc expects a Ghostty tab with one terminal.');
+  }
+
+  const options = $.kCGWindowListOptionOnScreenOnly | $.kCGWindowListExcludeDesktopElements;
+  const windows = ObjC.deepUnwrap(ObjC.castRefToObject($.CGWindowListCopyWindowInfo(options, 0)));
+  const window = windows.find(({kCGWindowOwnerPID, kCGWindowLayer, kCGWindowBounds}) =>
+    kCGWindowOwnerPID === frontApp.processIdentifier && kCGWindowLayer === 0 && kCGWindowBounds.Height > 100
+  );
+  if (!window) throw new Error('Could not measure the active Ghostty window.');
+
+  const sidecar = ghostty.split(tab.focusedTerminal(), {
+    direction: 'right',
+    withConfiguration: {initialWorkingDirectory: directory},
+  });
+  // Move the divider from one-half to two-thirds of the window width.
+  const offset = Math.round(window.kCGWindowBounds.Width / 6);
+  ghostty.performAction(`resize_split:right,${offset}`, {on: sidecar});
+  ghostty.focus(sidecar);
+}
+JXA
+}
+
 if [[ "$TERM_PROGRAM" == "ghostty" ]]; then
     export TERM=xterm-256color
 fi
