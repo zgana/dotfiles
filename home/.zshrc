@@ -177,11 +177,11 @@ function sc() {
     return 1
   fi
 
-  /usr/bin/osascript -l JavaScript - "$PWD" <<'JXA'
+  /usr/bin/osascript -l JavaScript - "$PWD" "$COLUMNS" <<'JXA'
 ObjC.import('AppKit');
 ObjC.import('CoreGraphics');
 
-function run([directory]) {
+function run([directory, columns]) {
   const ghosttyID = 'com.mitchellh.ghostty';
   const frontApp = $.NSWorkspace.sharedWorkspace.frontmostApplication;
   if (ObjC.unwrap(frontApp.bundleIdentifier) !== ghosttyID) {
@@ -205,9 +205,12 @@ function run([directory]) {
     direction: 'right',
     withConfiguration: {initialWorkingDirectory: directory},
   });
-  // Move the divider from one-half to two-thirds of the window width.
-  const offset = Math.round(window.kCGWindowBounds.Width / 6);
-  ghostty.performAction(`resize_split:right,${offset}`, {on: sidecar});
+  // Use 80 columns as the minimum sidecar width when the split allows it.
+  const sidecarFraction = Math.min(0.5, Math.max(0.3, 80 / Number(columns)));
+  const offset = Math.round(window.kCGWindowBounds.Width * (0.5 - sidecarFraction));
+  if (offset > 0) {
+    ghostty.performAction(`resize_split:right,${offset}`, {on: sidecar});
+  }
   ghostty.focus(sidecar);
 }
 JXA
