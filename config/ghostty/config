@@ -1,7 +1,14 @@
 # input
 mouse-scroll-multiplier = 0.5
+
 # Karabiner maps Right Option to Control in Ghostty. Send Escape for Ctrl+[.
 keybind = ctrl+[=text:\x1b
+
+# Hold Shift to resize splits in 50-pixel steps.
+keybind = super+ctrl+shift+arrow_up=resize_split:up,50
+keybind = super+ctrl+shift+arrow_down=resize_split:down,50
+keybind = super+ctrl+shift+arrow_left=resize_split:left,50
+keybind = super+ctrl+shift+arrow_right=resize_split:right,50
 
 # general appearance
 # background-opacity = 0.99
