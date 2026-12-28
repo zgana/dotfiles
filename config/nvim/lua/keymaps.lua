@@ -120,7 +120,14 @@ local wk_mappings = {
   { "<leader>t7", "7gt",                     desc = "Enter tab #7" },
   { "<leader>t8", "8gt",                     desc = "Enter tab #8" },
   { "<leader>t9", "9gt",                     desc = "Enter tab #9" },
-  { "<leader>tq", ":tabclose<cr>",           desc = "[Q]uit current tab" },
+  {
+    "<leader>tq",
+    function()
+      return vim.fn.tabpagenr('$') == 1 and '<cmd>qall<cr>' or '<cmd>tabclose<cr>'
+    end,
+    expr = true,
+    desc = "[Q]uit current tab or Neovim",
+  },
   { "<leader>tt", ":tabedit<cr>",            desc = "Open new [t]ab" },
 
   -- UI

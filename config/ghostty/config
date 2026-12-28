@@ -1,5 +1,7 @@
 # input
 mouse-scroll-multiplier = 0.5
+# Karabiner maps Right Option to Control in Ghostty. Send Escape for Ctrl+[.
+keybind = ctrl+[=text:\x1b
 
 # general appearance
 # background-opacity = 0.99
