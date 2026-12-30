@@ -179,6 +179,7 @@ local wk_mappings = {
   { "<leader>w9", "9<c-w><c-w>",                     desc = "Enter window #9" },
   { "<leader>wS", "<c-w><c-s><c-w>j",                desc = "Create and enter split below" },
   { "<leader>wV", "<c-w><c-v><c-w>l",                desc = "Create and enter vertical split to right" },
+  { "<leader>we", ":e<cr>",                          desc = "[E]dit buffer (reload)" },
   { "<leader>wh", "<c-w>h",                          desc = "Enter window to left" },
   { "<leader>wj", "<c-w>j",                          desc = "Enter window below" },
   { "<leader>wk", "<c-w>k",                          desc = "Enter window above" },
