@@ -4,6 +4,7 @@ local telescope = require('telescope')
 
 telescope.setup {
   defaults = {
+    path_display = { 'filename_first' },
     mappings = {
       i = {
         -- ['<C-u>'] = false,
@@ -55,9 +56,7 @@ local function find_git_root()
   end
 
   -- Find the Git root directory from the current file's path
-  local git_root = vim.fn.systemlist(
-    "git -C " .. vim.fn.escape(current_dir, " ") .. " rev-parse --show-toplevel"
-  )[1]
+  local git_root = vim.fn.systemlist({ "git", "-C", current_dir, "rev-parse", "--show-toplevel" })[1]
   if vim.v.shell_error ~= 0 then
     print("Not a git repository. Searching on current working directory")
     return cwd
@@ -92,6 +91,12 @@ end, 'Find files in [g]it repo')
 nmap('<leader>//', tb.current_buffer_fuzzy_find, '[/] Search current buffer')
 nmap('<leader>/.', tb.live_grep, '[.] Search current dir')
 nmap('<leader>/r', live_grep_git_root, '[/] Search [r]epository')
+nmap('<leader>/R', function()
+  tb.live_grep({
+    cwd = find_git_root(),
+    additional_args = { '--no-ignore', '--hidden', '--glob', '!.git' },
+  })
+end, 'Search repository including ignored files')
 nmap('<leader>/w', tb.grep_string, 'Search instances of [w]ord')
 
 -- searching other stuff
